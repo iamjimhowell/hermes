@@ -1,0 +1,69 @@
+# Test-oriented values for installing Hermes Agent from repo artifacts/.
+# Chart: artifacts/charts/hermes-agent (jyje/hermes-agent-helm 1.30.0)
+# Image: docker.io/nousresearch/hermes-agent:v0.23.6 (load via artifacts/scripts)
+
+nameOverride: hermes
+
+image:
+  repository: nousresearch/hermes-agent
+  tag: "v0.23.6"
+  # IfNotPresent works after load-images.sh on nodes that share the local store.
+  # Use Never for strictly offline clusters that must not attempt a registry pull.
+  pullPolicy: IfNotPresent
+
+controller:
+  type: deployment
+
+replicaCount: 1
+
+# Placeholder for local smoke installs. Override at install time for a real provider:
+#   --set-string env.OPENAI_API_KEY=sk-...
+env:
+  OPENAI_API_KEY: "sk-test-replace-me"
+
+config:
+  model:
+    default: gpt-4o-mini
+    provider: openai-api
+  terminal:
+    backend: local
+  agent:
+    gateway_timeout: 600
+
+persistence:
+  enabled: true
+  size: 2Gi
+  accessModes:
+    - ReadWriteOnce
+
+resources:
+  requests:
+    cpu: "100m"
+    memory: "256Mi"
+  limits:
+    cpu: "1"
+    memory: "1Gi"
+
+service:
+  enabled: false
+
+ingress:
+  enabled: false
+
+networkPolicy:
+  enabled: false
+
+dashboard:
+  enabled: false
+
+apiServer:
+  enabled: false
+
+webhook:
+  enabled: false
+
+tests:
+  enabled: true
+  doctorStrict: false
+  chat:
+    enabled: false

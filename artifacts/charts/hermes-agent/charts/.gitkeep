@@ -1,0 +1,2 @@
+# Upstream hermes-agent chart declares no Helm chart dependencies.
+# This directory is retained so `helm dependency` workflows have a stable path.

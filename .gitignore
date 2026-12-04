@@ -1,0 +1,5 @@
+# Offline image archives are large; generate with artifacts/scripts/package-images.sh
+artifacts/images/tarballs/
+*.tar
+*.tar.gz
+!artifacts/charts/*.tgz
