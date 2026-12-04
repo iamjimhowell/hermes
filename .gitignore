@@ -1,5 +1,3 @@
-# Offline image archives are large; generate with artifacts/scripts/package-images.sh
+# Keep generated scratch files out of git; committed image archives live under artifacts/images/
 artifacts/images/tarballs/
-*.tar
-*.tar.gz
-!artifacts/charts/*.tgz
+artifacts/images/.pull.*.tar

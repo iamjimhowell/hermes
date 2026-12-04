@@ -8,14 +8,18 @@ Helm chart:
   Source: https://github.com/jyje/hermes-agent-helm
   Upstream project: https://github.com/NousResearch/hermes-agent
 
-Primary image:
-  docker.io/nousresearch/hermes-agent:v0.23.6
+Primary image archive:
+  artifacts/images/hermes-agent-v0.23.6-amd64.tar.zst
+  Source image: docker.io/nousresearch/hermes-agent:v0.23.6
   Index digest: sha256:0baca7f8fc79c3cac0b06d3537e8d2e98b5ee1283f2d7d73a763d42cabfa579b
   linux/amd64 digest: sha256:1baa7699ef3578af3292b740558f413459adb486b546192367da782877e7d547
+  Format: docker-legacy tar, compressed with zstd -1
 
-Optional chart helper image (team volume ownership init):
-  docker.io/library/busybox:1.38
+Optional chart helper image archive:
+  artifacts/images/busybox-1.38-amd64.tar
+  Source image: docker.io/library/busybox:1.38
   Index digest: sha256:a46257e06c82ad85242d0d38077d0a52d9896389ca60a1a59d3463db586e5fa4
   linux/amd64 digest: sha256:f97baa533a26513c453a362be331a43eb60214302f449c16571b23cea141dce4
+  Format: docker-legacy tar
 
 Chart Helm dependencies: none.

@@ -8,30 +8,40 @@ Vendored materials to install [Hermes Agent](https://github.com/NousResearch/her
 |------|----------|
 | `charts/hermes-agent-1.30.0.tgz` | Packaged Helm chart (OCI source: `ghcr.io/jyje/hermes-agent-helm/hermes-agent:1.30.0`) |
 | `charts/hermes-agent/` | Unpacked chart (no chart dependencies) |
-| `images/image-list.txt` | Pinned image refs + digests |
+| `images/hermes-agent-v0.23.6-amd64.tar.zst` | Hermes Agent image archive (zstd-compressed docker-load tar) |
+| `images/busybox-1.38-amd64.tar` | Optional busybox image used by some chart init paths |
+| `images/image-list.txt` | Pinned image refs + digests + archive names |
+| `images/SHA256SUMS` | Checksums for the image archives |
 | `images/SOURCE.txt` | Upstream provenance |
-| `images/tarballs/` | Docker-loadable archives (generated; not committed) |
-| `scripts/package-images.sh` | Pull + save image tarballs |
-| `scripts/load-images.sh` | Load tarballs into docker / nerdctl / podman / kind |
+| `scripts/package-images.sh` | Re-pull / refresh image archives |
+| `scripts/load-images.sh` | Load archives into docker / nerdctl / podman / kind |
+
+Image archives under `images/` are stored with Git LFS.
 
 ## Install (local / offline test)
 
 ```bash
-# 1) Build offline image archives (once; requires network + crane)
-./artifacts/scripts/package-images.sh
+# 0) After clone, fetch LFS objects if needed
+git lfs pull
 
-# 2) Load images into the cluster runtime
+# 1) Load images into the cluster runtime (archives are already under artifacts/images/)
 ./artifacts/scripts/load-images.sh
 # or: IMAGE_LOADER=kind KIND_CLUSTER=kind ./artifacts/scripts/load-images.sh
 
-# 3) Install Hermes with the test values override
+# 2) Install Hermes with the test values override
 helm upgrade --install hermes ./artifacts/charts/hermes-agent \
   --namespace hermes --create-namespace \
   -f helm-deploy/hermes-values.yaml \
   --wait
 
-# 4) Optional chart smoke test
+# 3) Optional chart smoke test
 helm test hermes -n hermes
+```
+
+To refresh the image archives from upstream registries:
+
+```bash
+./artifacts/scripts/package-images.sh
 ```
 
 Replace `env.OPENAI_API_KEY` in `helm-deploy/hermes-values.yaml` (or pass `--set-string env.OPENAI_API_KEY=...`) before expecting a live model round-trip.
