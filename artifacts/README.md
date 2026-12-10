@@ -8,40 +8,36 @@ Vendored materials to install [Hermes Agent](https://github.com/NousResearch/her
 |------|----------|
 | `charts/hermes-agent-1.30.0.tgz` | Packaged Helm chart (OCI source: `ghcr.io/jyje/hermes-agent-helm/hermes-agent:1.30.0`) |
 | `charts/hermes-agent/` | Unpacked chart (no chart dependencies) |
-| `images/hermes-agent-v0.23.6-amd64.tar.zst` | Hermes Agent image archive (zstd-compressed docker-load tar) |
-| `images/busybox-1.38-amd64.tar` | Optional busybox image used by some chart init paths |
+| `images/*.tar` | **Placeholders only** — replace locally with real docker-save archives |
+| `images/README.md` | How to supply real image tars |
 | `images/image-list.txt` | Pinned image refs + digests + archive names |
-| `images/SHA256SUMS` | Checksums for the image archives |
 | `images/SOURCE.txt` | Upstream provenance |
-| `scripts/package-images.sh` | Re-pull / refresh image archives |
-| `scripts/load-images.sh` | Load archives into docker / nerdctl / podman / kind |
+| `scripts/package-images.sh` | Pull / write real image archives locally (do not commit) |
+| `scripts/load-images.sh` | Load real archives into docker / nerdctl / podman / kind |
 
-Image archives under `images/` are stored with Git LFS.
+Real container images are **not** stored in this repository. Use images you already pulled, or run `package-images.sh`.
 
 ## Install (local / offline test)
 
 ```bash
-# 0) After clone, fetch LFS objects if needed
-git lfs pull
+# 1) Put real docker-save .tar files under artifacts/images/
+#    (if images are already local)
+docker save -o artifacts/images/hermes-agent-v0.23.6-amd64.tar nousresearch/hermes-agent:v0.23.6
+docker save -o artifacts/images/busybox-1.38-amd64.tar busybox:1.38
+#    or: ./artifacts/scripts/package-images.sh
 
-# 1) Load images into the cluster runtime (archives are already under artifacts/images/)
+# 2) Load images into the cluster runtime
 ./artifacts/scripts/load-images.sh
 # or: IMAGE_LOADER=kind KIND_CLUSTER=kind ./artifacts/scripts/load-images.sh
 
-# 2) Install Hermes with the test values override
+# 3) Install Hermes with the test values override
 helm upgrade --install hermes ./artifacts/charts/hermes-agent \
   --namespace hermes --create-namespace \
   -f helm-deploy/hermes-values.yaml \
   --wait
 
-# 3) Optional chart smoke test
+# 4) Optional chart smoke test
 helm test hermes -n hermes
-```
-
-To refresh the image archives from upstream registries:
-
-```bash
-./artifacts/scripts/package-images.sh
 ```
 
 Replace `env.OPENAI_API_KEY` in `helm-deploy/hermes-values.yaml` (or pass `--set-string env.OPENAI_API_KEY=...`) before expecting a live model round-trip.

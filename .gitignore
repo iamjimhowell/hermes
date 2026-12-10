@@ -1,3 +1,7 @@
-# Keep generated scratch files out of git; committed image archives live under artifacts/images/
+# Do not commit real image archives. Placeholders under artifacts/images/*.tar
+# are tiny stubs tracked in git; after package-images.sh / docker save, keep
+# oversized replacements unstaged (scripts warn not to commit them).
 artifacts/images/tarballs/
 artifacts/images/.pull.*.tar
+# Local checksums of real archives (optional regenerate)
+# artifacts/images/SHA256SUMS is tracked as a stub note; overwrite locally OK.

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Pull pinned Hermes images into artifacts/images/ for offline use.
-# Large archives are written as .tar.zst; smaller ones as .tar.
+# Pull pinned Hermes images into artifacts/images/ as docker-loadable .tar archives.
+# Writes LOCAL files only — do not commit the real archives (placeholders stay in git).
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -22,21 +22,11 @@ while IFS= read -r line || [[ -n "${line}" ]]; do
   echo "Pulling ${ref} (${PLATFORM}) -> ${dest}"
 
   case "${archive}" in
-    *.tar.zst)
-      if ! command -v zstd >/dev/null 2>&1; then
-        echo "error: zstd is required to write ${archive}" >&2
-        exit 1
-      fi
-      tmp="$(mktemp "${OUT}/.pull.XXXXXX.tar")"
-      crane pull --platform "${PLATFORM}" --format legacy "${ref}" "${tmp}"
-      zstd -1 -T0 -f "${tmp}" -o "${dest}"
-      rm -f "${tmp}"
-      ;;
     *.tar)
       crane pull --platform "${PLATFORM}" --format legacy "${ref}" "${dest}"
       ;;
     *)
-      echo "error: unsupported archive suffix in ${archive}" >&2
+      echo "error: unsupported archive suffix in ${archive} (expected .tar)" >&2
       exit 1
       ;;
   esac
@@ -54,4 +44,5 @@ done < "${LIST}"
   sha256sum $(awk -F'|' '!/^#/ && NF {print $4}' "${LIST}") > SHA256SUMS
 )
 
-echo "Done. Load with: artifacts/scripts/load-images.sh"
+echo "Done. Real tars are local only — do not commit them."
+echo "Load with: artifacts/scripts/load-images.sh"
